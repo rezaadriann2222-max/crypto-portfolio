@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <meta name="theme-color" content="#070c1a">
+  <title>CryptoWatch — Offline</title>
+  <link rel="icon" href="icons/icon-192.png">
+  <style>
+    :root{--bg:#070c1a;--surface:#131e35;--surface2:#1a2744;--border:rgba(99,165,255,0.12);--accent:#4f9fff;--green:#00e5a0;--red:#ff4d6d;--text:#e8f0ff;--muted:#6b82a8;--dim:#3a4f72;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+    .navbar{background:rgba(7,12,26,0.95);border-bottom:1px solid var(--border);padding:0 24px;height:60px;display:flex;align-items:center;gap:10px;}
+    .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1rem;}
+    .logo-icon{color:var(--accent);font-size:1.3rem;}
+    main{flex:1;padding:40px 24px;max-width:1200px;margin:0 auto;width:100%;}
+    .offline-banner{display:flex;align-items:center;gap:12px;background:rgba(255,77,109,0.1);border:1px solid rgba(255,77,109,0.25);border-radius:12px;padding:16px 20px;margin-bottom:32px;}
+    .offline-banner p{font-size:0.88rem;line-height:1.5;color:#ff4d6d;}
+    h2{font-size:1.3rem;font-weight:800;margin-bottom:8px;}
+    .sec-sub{font-size:0.8rem;font-family:'Space Mono',monospace;color:var(--dim);margin-bottom:16px;}
+    .table-wrap{border-radius:14px;border:1px solid var(--border);overflow:hidden;overflow-x:auto;background:var(--surface);margin-bottom:40px;}
+    table{width:100%;border-collapse:collapse;font-size:0.88rem;min-width:500px;}
+    thead{background:var(--surface2);}
+    th{padding:12px 16px;text-align:left;font-family:'Space Mono',monospace;font-size:0.68rem;letter-spacing:0.1em;color:var(--dim);text-transform:uppercase;border-bottom:1px solid var(--border);white-space:nowrap;}
+    td{padding:13px 16px;border-bottom:1px solid var(--border);vertical-align:middle;}
+    tbody tr:last-child td{border-bottom:none;}
+    tbody tr:hover{background:rgba(79,159,255,0.04);}
+    .coin-cell{display:flex;align-items:center;gap:10px;}
+    .coin-img{width:26px;height:26px;border-radius:50%;}
+    .coin-name{font-weight:700;font-size:0.85rem;}
+    .coin-sym{font-family:'Space Mono',monospace;font-size:0.68rem;color:var(--muted);}
+    .mono{font-family:'Space Mono',monospace;}
+    .pos{color:var(--green);font-family:'Space Mono',monospace;font-weight:700;}
+    .neg{color:var(--red);font-family:'Space Mono',monospace;font-weight:700;}
+    .tag-sim{display:inline-block;padding:3px 8px;background:rgba(79,159,255,0.1);border:1px solid rgba(79,159,255,0.2);border-radius:6px;font-family:'Space Mono',monospace;font-size:0.75rem;font-weight:700;color:var(--accent);text-transform:uppercase;}
+    .empty{text-align:center;padding:40px;color:var(--muted);font-family:'Space Mono',monospace;font-size:0.82rem;}
+    footer{border-top:1px solid var(--border);padding:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;font-size:0.82rem;color:var(--muted);}
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="logo"><span class="logo-icon">◈</span> CryptoWatch</div>
+</nav>
+<main>
+  <div class="offline-banner">
+    <span style="font-size:1.5rem">📵</span>
+    <div><p><strong>Anda sedang offline.</strong></p><p>Menampilkan data terakhir yang tersimpan di perangkat.</p></div>
+  </div>
+
+  <section style="margin-bottom:40px">
+    <h2>Top 10 Cryptocurrency</h2>
+    <p class="sec-sub" id="marketTime">Memuat cache...</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Koin</th><th>Harga (IDR)</th><th>24h %</th><th>Market Cap</th></tr></thead>
+      <tbody id="marketBody"><tr><td colspan="5"><div class="empty">Memuat...</div></td></tr></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Portfolio Saya</h2>
+    <p class="sec-sub" id="portfolioTime">Memuat cache...</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>ID</th><th>Simbol</th><th>Jumlah</th><th>Harga Beli</th><th>Total Nilai</th></tr></thead>
+      <tbody id="portfolioBody"><tr><td colspan="5"><div class="empty">Memuat...</div></td></tr></tbody>
+    </table></div>
+  </section>
+</main>
+<footer>
+  <div style="display:flex;align-items:center;gap:8px;font-weight:800;color:#e8f0ff"><span style="color:#4f9fff;font-size:1.2rem">◈</span> CryptoWatch</div>
+  <span>Reza Adrian N. · NIM 2407016 · Mode Offline</span>
+</footer>
+<script>
+const IDR = new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0});
+const fNum = n => parseFloat(n).toFixed(8).replace(/\.?0+$/,'');
+const fDate = ts => ts ? new Date(ts).toLocaleString('id-ID') : '-';
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function loadMarket(){
+  const raw = localStorage.getItem('cryptoMarketCache');
+  const tbody = document.getElementById('marketBody');
+  const timeEl = document.getElementById('marketTime');
+  if(!raw){tbody.innerHTML='<tr><td colspan="5"><div class="empty">📭 Buka homepage saat online dulu.</div></td></tr>';timeEl.textContent='Tidak ada cache';return;}
+  const p=JSON.parse(raw);
+  timeEl.textContent='Cache: '+fDate(p.ts);
+  if(!p.data?.length){tbody.innerHTML='<tr><td colspan="5"><div class="empty">Data kosong.</div></td></tr>';return;}
+  const SHORT=n=>n>=1e12?'Rp '+(n/1e12).toFixed(1)+' T':n>=1e9?'Rp '+(n/1e9).toFixed(1)+' M':n>=1e6?'Rp '+(n/1e6).toFixed(1)+' Jt':IDR.format(n);
+  tbody.innerHTML=p.data.map((c,i)=>{
+    const pct=c.price_change_percentage_24h||0;
+    return`<tr><td class="mono" style="color:var(--dim)">${i+1}</td><td><div class="coin-cell"><img class="coin-img" src="${esc(c.image)}" onerror="this.style.display='none'"><div><div class="coin-name">${esc(c.name)}</div><div class="coin-sym">${esc(c.symbol.toUpperCase())}</div></div></div></td><td class="mono" style="font-weight:700">${IDR.format(c.current_price)}</td><td class="${pct>=0?'pos':'neg'}">${(pct>=0?'+':'')+pct.toFixed(2)}%</td><td class="mono" style="color:var(--muted)">${SHORT(c.market_cap)}</td></tr>`;
+  }).join('');
+}
+
+function loadPortfolio(){
+  const raw = localStorage.getItem('portfolioOfflineCache');
+  const tbody = document.getElementById('portfolioBody');
+  const timeEl = document.getElementById('portfolioTime');
+  if(!raw){tbody.innerHTML='<tr><td colspan="5"><div class="empty">📭 Buka halaman admin saat online dulu.</div></td></tr>';timeEl.textContent='Tidak ada cache';return;}
+  const p=JSON.parse(raw);
+  timeEl.textContent='Cache: '+fDate(p.ts);
+  if(!p.data?.length){tbody.innerHTML='<tr><td colspan="5"><div class="empty">💼 Portfolio masih kosong.</div></td></tr>';return;}
+  tbody.innerHTML=p.data.map(r=>{
+    const total=parseFloat(r.jumlah_koin)*parseFloat(r.harga_beli);
+    return`<tr><td class="mono" style="color:var(--dim)">#${r.id}</td><td><span class="tag-sim">${esc(r.simbol_koin)}</span></td><td class="mono">${fNum(r.jumlah_koin)}</td><td class="mono">${IDR.format(r.harga_beli)}</td><td class="mono" style="color:#7eb8ff">${IDR.format(total)}</td></tr>`;
+  }).join('');
+}
+
+loadMarket();
+loadPortfolio();
+</script>
+</body>
+</html>

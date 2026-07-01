@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cek API CoinGecko</title>
+  <style>
+    body{font-family:monospace;background:#070c1a;color:#e8f0ff;padding:30px;}
+    h2{color:#4f9fff;margin-bottom:20px;}
+    .box{background:#131e35;border:1px solid rgba(99,165,255,0.2);border-radius:12px;padding:20px;margin-bottom:16px;}
+    .ok{color:#00e5a0;} .err{color:#ff4d6d;} .warn{color:#f59e0b;}
+    pre{background:#0d1528;padding:12px;border-radius:8px;overflow-x:auto;font-size:0.8rem;margin-top:10px;}
+    button{padding:10px 24px;background:#4f9fff;border:none;border-radius:8px;color:#fff;font-family:monospace;font-size:1rem;cursor:pointer;margin-right:8px;}
+    #log{min-height:100px;}
+  </style>
+</head>
+<body>
+<h2>🔍 Cek Koneksi CoinGecko API</h2>
+<div class="box">
+  <button onclick="testAPI()">▶ Test API Sekarang</button>
+  <button onclick="document.getElementById('log').innerHTML=''">🗑 Clear</button>
+  <div id="log" style="margin-top:16px"></div>
+</div>
+
+<script>
+function log(msg, cls) {
+  document.getElementById('log').innerHTML += `<p class="${cls||''}">${msg}</p>`;
+}
+
+async function testAPI() {
+  document.getElementById('log').innerHTML = '';
+  log('Memulai test...', 'warn');
+  log('Internet: ' + (navigator.onLine ? '✅ Online' : '❌ Offline'), navigator.onLine ? 'ok' : 'err');
+
+  const url = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=idr&order=market_cap_desc&per_page=3&page=1&sparkline=false';
+  log('Fetch ke: ' + url, 'warn');
+
+  const start = Date.now();
+  try {
+    const ctrl = new AbortController();
+    const tout = setTimeout(() => ctrl.abort(), 15000);
+    const res  = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(tout);
+    const ms = Date.now() - start;
+
+    log(`Status: ${res.status} ${res.statusText} (${ms}ms)`, res.ok ? 'ok' : 'err');
+
+    if (res.status === 429) {
+      log('❌ RATE LIMIT — Terlalu banyak request. Tunggu 1-2 menit lalu coba lagi.', 'err');
+      return;
+    }
+    if (!res.ok) {
+      log('❌ API error: ' + res.status, 'err');
+      return;
+    }
+
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0) {
+      log('✅ API berhasil! Data diterima: ' + data.length + ' koin', 'ok');
+      log('Contoh: ' + data[0].name + ' = ' + new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(data[0].current_price), 'ok');
+      log('→ Kembali ke homepage dan klik Refresh', 'ok');
+    } else {
+      log('⚠ Data kosong dari API', 'warn');
+    }
+  } catch (e) {
+    const ms = Date.now() - start;
+    if (e.name === 'AbortError') {
+      log(`❌ TIMEOUT setelah ${ms}ms — Koneksi ke CoinGecko sangat lambat.`, 'err');
+      log('Solusi: Coba lagi nanti, atau gunakan VPN jika diblokir ISP.', 'warn');
+    } else {
+      log('❌ Error: ' + e.message, 'err');
+    }
+  }
+}
+</script>
+</body>
+</html>

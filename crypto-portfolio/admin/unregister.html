@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reset Cache - CryptoWatch</title>
+  <style>
+    body{font-family:monospace;background:#070c1a;color:#e8f0ff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px;}
+    .box{background:#131e35;border:1px solid rgba(99,165,255,0.2);border-radius:16px;padding:36px;max-width:480px;width:100%;text-align:center;}
+    h2{color:#4f9fff;margin-bottom:12px;font-size:1.3rem;}
+    p{color:#6b82a8;font-size:0.85rem;line-height:1.7;margin-bottom:24px;}
+    .log{text-align:left;background:#0d1528;border-radius:8px;padding:14px;min-height:80px;font-size:0.78rem;margin-bottom:20px;color:#00e5a0;}
+    .btn{display:inline-block;padding:12px 28px;background:#4f9fff;color:#fff;border:none;border-radius:10px;font-size:0.95rem;font-weight:700;cursor:pointer;margin:4px;text-decoration:none;font-family:monospace;transition:background 0.2s;}
+    .btn:hover{background:#7eb8ff;}
+    .btn-green{background:#00e5a0;color:#070c1a;}
+    .btn-green:hover{background:#00c88c;}
+  </style>
+</head>
+<body>
+<div class="box">
+  <h2>🔧 Reset Cache Browser</h2>
+  <p>Klik tombol di bawah untuk hapus Service Worker dan cache lama, lalu buka homepage.</p>
+  <div class="log" id="log">Siap. Klik tombol untuk mulai...</div>
+  <button class="btn" onclick="doReset()">🗑 Hapus Cache Sekarang</button><br><br>
+  <a class="btn btn-green" id="goBtn" href="../index.php" style="display:none">✅ Buka Homepage</a>
+</div>
+<script>
+function addLog(msg) {
+  document.getElementById('log').innerHTML += msg + '\n';
+}
+async function doReset() {
+  document.getElementById('log').innerHTML = '';
+  addLog('Memulai reset...');
+
+  // Unregister semua SW
+  if ('serviceWorker' in navigator) {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    if (regs.length === 0) addLog('• Tidak ada SW aktif');
+    for (const reg of regs) {
+      await reg.unregister();
+      addLog('• SW unregistered: ' + reg.scope);
+    }
+  }
+
+  // Hapus semua cache storage
+  if ('caches' in window) {
+    const keys = await caches.keys();
+    if (keys.length === 0) addLog('• Tidak ada cache storage');
+    for (const k of keys) {
+      await caches.delete(k);
+      addLog('• Cache dihapus: ' + k);
+    }
+  }
+
+  // Hapus localStorage crypto
+  localStorage.removeItem('cryptoMarketCache');
+  localStorage.removeItem('portfolioOfflineCache');
+  addLog('• localStorage dibersihkan');
+
+  addLog('\n✅ Selesai! Klik tombol hijau di bawah.');
+  document.getElementById('goBtn').style.display = 'inline-block';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+{
+  "name": "CryptoWatch - Crypto Market & Portfolio",
+  "short_name": "CryptoWatch",
+  "description": "Pemantauan harga kripto real-time dan manajemen portofolio pribadi. Oleh Reza Adrian N. NIM 2407016",
+  "start_url": "./index.php",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#070c1a",
+  "theme_color": "#070c1a",
+  "orientation": "any",
+  "lang": "id-ID",
+  "dir": "ltr",
+  "prefer_related_applications": false,
+  "categories": ["finance", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "CryptoWatch Homepage"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "CryptoWatch Desktop"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Market",
+      "short_name": "Market",
+      "description": "Lihat harga pasar crypto",
+      "url": "./index.php",
+      "icons": [{"src": "./icons/icon-192.png", "sizes": "192x192"}]
+    },
+    {
+      "name": "Portfolio",
+      "short_name": "Portfolio",
+      "description": "Kelola portofolio kripto",
+      "url": "./admin/index.php",
+      "icons": [{"src": "./icons/icon-192.png", "sizes": "192x192"}]
+    }
+  ]
+}
